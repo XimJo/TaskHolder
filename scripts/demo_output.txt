@@ -1,0 +1,32 @@
+Ожидаемый вывод scripts/demo.ps1 (или demo.sh) после docker compose up --build.
+Значения id могут отличаться, если база уже не пустая.
+
+=== 0. health ===
+{"status":"ok","service":"user-service"}
+{"status":"ok","service":"task-service"}
+{"status":"ok","service":"notification-service"}
+
+=== 1. create project ===
+{"id":1,"name":"Company website","description":"Redesign of the main page","owner_id":1}
+
+=== 2. create task, assignee bob (id=2) ===
+{"id":1,"project_id":1,"title":"Make the main page","description":"Layout by mockup","deadline":"2026-12-20","assignee_id":2,"status":"new"}
+
+=== 3. bob reads notifications and starts the task ===
+[{"id":1,"user_id":2,"text":"Вам назначена задача «Make the main page» (id=1)","is_read":false,"created_at":"2026-12-04T09:40:12.123456+00:00"}]
+{"id":1,"project_id":1,"title":"Make the main page","description":"Layout by mockup","deadline":"2026-12-20","assignee_id":2,"status":"in_progress","created_at":"...","attachments":[]}
+
+=== 4. move to review and attach file ===
+{"id":1,"project_id":1,...,"status":"on_review",...}
+{"id":1,"task_id":1,"filename":"report.txt"}
+
+=== 5. manager alice sees notification and task with attachment ===
+[{"id":2,"user_id":1,"text":"Задача «Make the main page» ожидает проверки (id=1)","is_read":false,...}]
+{"id":1,"project_id":1,...,"status":"on_review","attachments":[{"id":1,"filename":"report.txt","uploaded_at":"..."}]}
+
+=== 6. manager closes the task: status done ===
+{"id":1,...,"status":"done",...}
+
+=== Final: task list and notifications ===
+[{"id":1,...,"status":"done","attachments":[...]}]
+[{"id":1,"user_id":2,"text":"Вам назначена задача ...","..."},{"id":3,"user_id":2,"text":"Задача «Make the main page» принята (id=1)","..."}]

@@ -1,0 +1,72 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  user-service:
+    build: ./user-service
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    environment:
+      DB_HOST: db
+      DB_NAME: users_db
+    depends_on:
+      db:
+        condition: service_healthy
+
+  task-service:
+    build: ./task-service
+    restart: unless-stopped
+    ports:
+      - "8002:8000"
+    environment:
+      DB_HOST: db
+      DB_NAME: tasks_db
+      USERS_URL: http://user-service:8000
+      NOTIFY_URL: http://notification-service:8000
+      FILES_DIR: /data/files
+    volumes:
+      - files_data:/data/files
+    depends_on:
+      db:
+        condition: service_healthy
+
+  notification-service:
+    build: ./notification-service
+    restart: unless-stopped
+    ports:
+      - "8003:8000"
+    environment:
+      DB_HOST: db
+      DB_NAME: notifications_db
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+    depends_on:
+      - user-service
+      - task-service
+      - notification-service
+
+volumes:
+  db_data:
+  files_data:

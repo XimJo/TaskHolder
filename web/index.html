@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TaskHolder — командная работа</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header>
+  <div class="logo">🗂 TaskHolder</div>
+  <div class="hint">UI: :8080 · users: :8001 · tasks: :8002 · notify: :8003</div>
+</header>
+<main class="layout">
+  <section class="col">
+    <h2>Пользователи</h2>
+    <ul id="users" class="list"></ul>
+    <div class="form">
+      <input id="u-name" placeholder="Имя"/>
+      <select id="u-role">
+        <option value="manager">Менеджер</option>
+        <option value="developer">Разработчик</option>
+      </select>
+      <button onclick="createUser()">Добавить</button>
+    </div>
+  </section>
+
+  <section class="col wide">
+    <h2>Проекты</h2>
+    <div class="form">
+      <input id="p-name" placeholder="Название проекта"/>
+      <input id="p-desc" placeholder="Описание"/>
+      <button onclick="createProject()">Создать проект</button>
+    </div>
+    <ul id="projects" class="list"></ul>
+
+    <h2>Задачи</h2>
+    <div class="form">
+      <input id="t-title" placeholder="Название задачи"/>
+      <input id="t-desc" placeholder="Описание"/>
+      <input id="t-deadline" type="date"/>
+      <select id="t-project"></select>
+      <select id="t-assignee"></select>
+      <button onclick="createTask()">Поставить задачу</button>
+    </div>
+    <div id="tasks"></div>
+  </section>
+
+  <section class="col">
+    <h2>Уведомления</h2>
+    <select id="n-user" onchange="loadNotifications()"></select>
+    <ul id="notifications" class="list"></ul>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
